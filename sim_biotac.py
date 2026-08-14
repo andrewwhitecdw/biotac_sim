@@ -37,6 +37,23 @@ from isaacgym import gymapi
 from isaacgym import gymtorch
 from isaacgym import gymutil
 
+def str2bool(v):
+    """Parse a string as a boolean for argparse."""
+    if isinstance(v, bool):
+        return v
+    if v.lower() in ('yes', 'true', 't', 'y', '1'):
+        return True
+    if v.lower() in ('no', 'false', 'f', 'n', '0'):
+        return False
+    raise argparse.ArgumentTypeError(f'{v!r} is not a valid boolean value')
+
+def positive_int(value):
+    """Parse a strictly positive integer for argparse."""
+    ivalue = int(value)
+    if ivalue <= 0:
+        raise argparse.ArgumentTypeError(f'{value} is not a positive integer')
+    return ivalue
+
 # Set target indenter pose
 INDENT_TARGET = [-0.015, 0.0425, 0.0,   # Position of tip
                  1.0, 0.0, 0.0,         # Orientation of x-axis       
@@ -50,10 +67,10 @@ def main():
     parser.add_argument('--poiss_ratio', default=3.16454280e-01, type=float, help="Poisson's ratio of BioTac")
     parser.add_argument('--frict_coeff', default=7.83414394e-01, type=float, help='Coefficient of friction between BioTac and indenter')
     parser.add_argument('--indent_dist', default=5.0e-3, type=float, help='Initial distance of indenter [m] from target point on BioTac')
-    parser.add_argument('--indent_steps', default=50, type=int, help='Number of indentation steps (i.e., spatial increments) over which to collect data')
+    parser.add_argument('--indent_steps', default=50, type=positive_int, help='Number of indentation steps (i.e., spatial increments) over which to collect data')
     parser.add_argument('--err_tol', default=1.0e-4, type=float, help='Maximum acceptable error [m] between target and actual position of indenter')
-    parser.add_argument('--extract_stress', default=False, type=bool, help='Extract stress at each indentation step (will reduce simulation speed)')
-    parser.add_argument('--export_results', default=True, type=bool, help='Export results to HDF')
+    parser.add_argument('--extract_stress', default=False, type=str2bool, help='Extract stress at each indentation step (will reduce simulation speed)')
+    parser.add_argument('--export_results', default=True, type=str2bool, help='Export results to HDF')
     args = parser.parse_args()
 
     gym = gymapi.acquire_gym()
