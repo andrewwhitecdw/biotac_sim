@@ -43,6 +43,17 @@ INDENT_TARGET = [-0.015, 0.0425, 0.0,   # Position of tip
                  0.0, 1.0, 0.0,         # Orientation of y-axis
                  0.0, 0.0, 1.0]         # Orientation of z-axis
 
+def str2bool(v):
+    """Parse a string as a boolean for argparse."""
+    if isinstance(v, bool):
+        return v
+    if v.lower() in ('yes', 'true', 't', 'y', '1'):
+        return True
+    if v.lower() in ('no', 'false', 'f', 'n', '0'):
+        return False
+    raise argparse.ArgumentTypeError('Boolean value expected.')
+
+
 def main():
 
     parser = argparse.ArgumentParser()
@@ -52,8 +63,8 @@ def main():
     parser.add_argument('--indent_dist', default=5.0e-3, type=float, help='Initial distance of indenter [m] from target point on BioTac')
     parser.add_argument('--indent_steps', default=50, type=int, help='Number of indentation steps (i.e., spatial increments) over which to collect data')
     parser.add_argument('--err_tol', default=1.0e-4, type=float, help='Maximum acceptable error [m] between target and actual position of indenter')
-    parser.add_argument('--extract_stress', default=False, type=bool, help='Extract stress at each indentation step (will reduce simulation speed)')
-    parser.add_argument('--export_results', default=True, type=bool, help='Export results to HDF')
+    parser.add_argument('--extract_stress', default=False, type=str2bool, help='Extract stress at each indentation step (will reduce simulation speed)')
+    parser.add_argument('--export_results', default=True, type=str2bool, help='Export results to HDF')
     args = parser.parse_args()
 
     gym = gymapi.acquire_gym()
